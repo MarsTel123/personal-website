@@ -1,5 +1,6 @@
 import { ui, type PageContent } from '../content';
 import { input } from '../world/input';
+import { contactForm } from './contactForm';
 
 const el = (tag: string, className = '', text = '') => {
   const e = document.createElement(tag);
@@ -31,14 +32,18 @@ class Panel {
     bar.append(el('h1', '', page.title), x);
 
     const body = el('div', 'body');
-    const picture = el('div', 'picture');
-    if (page.image) {
-      const img = document.createElement('img');
-      img.src = page.image;
-      img.alt = page.imageAlt;
-      picture.append(img);
+    if (page.image !== undefined) {
+      const picture = el('div', 'picture');
+      if (page.image) {
+        const img = document.createElement('img');
+        img.src = page.image;
+        img.alt = page.imageAlt ?? '';
+        picture.append(img);
+      }
+      body.append(picture);
     }
-    body.append(picture, ...page.lines.map((t) => el('p', t ? '' : 'blank', t)));
+    body.append(...page.lines.map((t) => el('p', t ? '' : 'blank', t)));
+    if (page.contact) body.append(contactForm(page.contact));
     if (page.note) body.append(el('p', 'note', page.note));
 
     const row = el('footer');
@@ -49,7 +54,8 @@ class Panel {
       a.rel = 'noopener';
       row.append(a);
     }
-    box.append(bar, body, row);
+    box.append(bar, body);
+    if (!page.contact || page.buttons.length) box.append(row);
     this.root.replaceChildren(box);
     this.root.hidden = false;
     x.focus({ preventScroll: true });

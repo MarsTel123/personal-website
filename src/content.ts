@@ -3,13 +3,28 @@
 
 export interface PageContent {
   title: string;
-  /** Path to a picture inside /public, for example 'images/desk.png'. Empty shows an empty box. */
-  image: string;
-  imageAlt: string;
+  /** Path to a picture inside /public, for example 'images/desk.png'. Empty shows an empty box; leave it out for no box. */
+  image?: string;
+  imageAlt?: string;
   /** Each entry is one paragraph. An empty string shows a gray placeholder line. */
   lines: string[];
   buttons: { label: string; url: string }[];
   note: string;
+  /** Adds a message form that writes an email to this address. */
+  contact?: ContactForm;
+}
+
+export interface ContactForm {
+  email: string;
+  subject: string;
+  name: string;
+  message: string;
+  send: string;
+  gmail: string;
+  copy: string;
+  copied: string;
+  /** Shown after "send", because the email app does the actual sending. */
+  sent: string;
 }
 
 /**
@@ -34,7 +49,23 @@ export const pages: Record<string, PageContent> = {
   house2: placeholder(houseNames.house2),
   house3: placeholder(houseNames.house3),
   house4: placeholder(houseNames.house4),
-  house5: placeholder(houseNames.house5),
+  house5: {
+    title: houseNames.house5,
+    lines: ['Want to get in touch? Write a message here and it will be addressed to me.'],
+    buttons: [],
+    note: '',
+    contact: {
+      email: 'ishankkadadi5283@gmail.com',
+      subject: 'Hello from your website',
+      name: 'Your name',
+      message: 'Message',
+      send: 'Open in email app',
+      gmail: 'Open in Gmail',
+      copy: 'Copy',
+      copied: 'Copied!',
+      sent: 'Your email should open with the message filled in. Press send there to finish. If nothing opened, copy the address above.',
+    },
+  },
 };
 
 /** Dialogue. Each string is one box of text; the interact key moves to the next. */

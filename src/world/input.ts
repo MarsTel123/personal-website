@@ -22,7 +22,8 @@ class Input {
       const isInteract = INTERACT.has(e.code);
       if (this.panelOpen) {
         // The key that opened the panel may still be down: don't let it press a button.
-        if (isInteract && e.repeat) e.preventDefault();
+        const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+        if (isInteract && e.repeat && !typing) e.preventDefault();
         return;
       }
       if (MOVE[e.code]) {
