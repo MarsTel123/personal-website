@@ -12,8 +12,7 @@ export interface PageContent {
   portrait?: boolean;
   /** Each entry is one paragraph. */
   lines: string[];
-  /** `small` makes a plainer, smaller button. */
-  buttons: { label: string; url: string; small?: boolean }[];
+  buttons: { label: string; url: string }[];
   note: string;
   /** Shows a list of options. Each one opens its own page, with a Back button. */
   options?: OptionPage[];
@@ -315,7 +314,6 @@ export const pages: Record<string, PageContent> = {
         demo: { url: 'https://live-match-phi.vercel.app/', title: 'LiveMatch', note: 'This is the live site. To sign in or create an account, use Visit LiveMatch to open it in its own tab.' },
         buttons: [
           { label: 'Visit LiveMatch', url: 'https://live-match-phi.vercel.app/' },
-          { label: 'View code', url: 'https://github.com/MarsTel123/Live_Match', small: true },
         ],
         note: '',
       },

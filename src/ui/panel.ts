@@ -247,7 +247,7 @@ class Panel {
     }
     for (const b of page.buttons) {
       const a = link(b.url);
-      a.className = b.small ? 'button small' : 'button';
+      a.className = 'button';
       a.textContent = b.label;
       row.append(a);
     }
