@@ -7,6 +7,7 @@ import { minimap } from '../ui/minimap';
 import { isTouch } from '../ui/touch';
 import { panel } from '../ui/panel';
 import { startAmbience } from './ambience';
+import type { Link } from '../links';
 import { drawObjects } from './drawObjects';
 import { drawGround, SCENERY_ROWS } from './ground';
 import { MainObject } from './MainObject';
@@ -19,7 +20,7 @@ import { DELTA, RUN_MS, STEP_MS, Walker } from './Walker';
 const TURN_MS = 90; // hold longer than this after turning and the player starts walking
 const FADE_MS = 260;
 
-export interface Arrival { map: string; x: number; y: number; facing: Dir; wipe?: boolean }
+export interface Arrival { map: string; x: number; y: number; facing: Dir; wipe?: boolean; open?: Link }
 
 export class World extends Phaser.Scene {
   grid!: Grid;
@@ -54,6 +55,7 @@ export class World extends Phaser.Scene {
     onResize(this, () => this.moveCamera());
     input.takeTap();
     input.onInteract = () => this.interact();
+    if (this.arrival.open) panel.showLink(this.arrival.open);
   }
 
   /** What the player would use by pressing the interact key. */

@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { OBJECTS, type ObjectSpec } from '../maps/objects';
 import { ROOM_STYLES } from '../maps/types';
+import { maps } from '../maps';
+import { linkedPage } from '../links';
+import type { Arrival } from './World';
 
 // Vite lists the image files itself, so the game can never ask for a file that isn't there
 // and a changed picture always gets a new address (no stale copies in the browser).
@@ -61,6 +64,9 @@ export class Boot extends Phaser.Scene {
       return;
     }
     document.getElementById('loading')!.hidden = true;
-    this.scene.start('title');
+    const link = linkedPage();
+    if (!link) return void this.scene.start('title');
+    // a direct link to a page: skip the title and open it inside its house
+    this.scene.start('world', { map: link.house, ...maps[link.house].start, facing: 'up', open: link } satisfies Arrival);
   }
 }

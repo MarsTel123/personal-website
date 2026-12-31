@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<!-- Copied from https://github.com/MarsTel123/LARP. Changed here: page layout, touch and zoom controls, Escape. The maths is the same. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Robot Arm – Pure Linear Algebra</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #111;
+      color: #eee;
+      font-family: 'Courier New', monospace;
+    }
+    #ui {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.8);
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+      font-size: 13px;
+      z-index: 10;
+      max-width: 280px;
+    }
+    #ui label {
+      display: block;
+      margin: 6px 0 2px;
+      font-family: system-ui, sans-serif;
+    }
+    #ui input[type="range"] {
+      width: 200px;
+    }
+    #matrices {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      padding: 15px;
+      background: rgba(0,0,0,0.85);
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+      font-size: 11px;
+      z-index: 10;
+      max-height: 90vh;
+      overflow-y: auto;
+      line-height: 1.4;
+    }
+    .matrix-section {
+      margin-bottom: 15px;
+      border-left: 3px solid #666;
+      padding-left: 10px;
+    }
+    .matrix-title {
+      color: #60a5fa;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin: 5px 0;
+      font-family: 'Courier New', monospace;
+    }
+    .matrix-cell {
+      text-align: right;
+      padding: 2px 4px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+    }
+    canvas {
+      display: block;
+    }
+    .joint1 { border-left-color: #f97316; }
+    .joint2 { border-left-color: #22c55e; }
+    .joint3 { border-left-color: #38bdf8; }
+    .final { border-left-color: #fff; }
+
+    /* added: folding matrix panel, hint, small screens */
+    canvas { touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    #matrixPanel { position: fixed; top: 10px; right: 10px; z-index: 10; background: rgba(0,0,0,0.85); border-radius: 8px; font-size: 11px; }
+    #matrixPanel summary { padding: 10px 14px; cursor: pointer; font: bold 13px system-ui, sans-serif; }
+    #matrixPanel #matrices { position: static; padding: 0 15px 10px; background: none; backdrop-filter: none; max-height: calc(100vh - 75px); }
+    #hint { margin-top: 8px; color: #aaa; font: 12px system-ui, sans-serif; }
+    .touch-hint { display: none; }
+    @media (pointer: coarse) { .touch-hint { display: inline; } .mouse-hint { display: none; } }
+    @media (max-width: 600px) {
+      #ui { top: auto; bottom: 0; left: 0; right: 0; box-sizing: border-box; max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 8px 12px; border-radius: 0; background: #1b1b1b; font-size: 12px; }
+      #ui > div { grid-column: 1 / -1; }
+      #ui .joint label { margin: 4px 0 0; }
+      #ui .joint { grid-column: auto; }
+      #ui input[type="range"] { width: 100%; height: 26px; margin: 0; }
+      #hint { margin-top: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <div><strong>Robot Arm Joint Controls</strong></div>
+    <div class="joint"><label for="joint1">Base rotate (Y): <span id="j1val">30</span>°</label>
+    <input type="range" id="joint1" min="-180" max="180" value="30"></div>
+
+    <div class="joint"><label for="joint2">Shoulder (Z): <span id="j2val">30</span>°</label>
+    <input type="range" id="joint2" min="-90" max="90" value="30"></div>
+
+    <div class="joint"><label for="joint3">Elbow (Z): <span id="j3val">20</span>°</label>
+    <input type="range" id="joint3" min="-120" max="120" value="20"></div>
+
+    <div class="joint"><label for="joint4">Wrist (Z): <span id="j4val">0</span>°</label>
+    <input type="range" id="joint4" min="-150" max="150" value="0"></div>
+    <div id="hint"><span class="mouse-hint">Drag to orbit. <span id="zoomKey"></span> to zoom.</span><span class="touch-hint">Drag to orbit. Pinch to zoom.</span></div>
+  </div>
+
+  <details id="matrixPanel"><summary>Matrices</summary><div id="matrices"></div></details>
+  
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const matricesDiv = document.getElementById('matrices');
+    
+    // added: on small screens the controls sit under the picture instead of over it
+    const embedded = window.parent !== window;
+    const small = () => window.innerWidth <= 600;
+    function fitCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = Math.max(120, window.innerHeight - (small() ? document.getElementById('ui').offsetHeight : 0));
+    }
+    const mac = /Mac/.test(navigator.platform);
+    document.getElementById('zoomKey').textContent = embedded ? (mac ? '\u2318 + scroll' : 'Ctrl + scroll') : 'Scroll';
+    // open on wide screens, closed on small ones, until the visitor chooses
+    const matrixPanel = document.getElementById('matrixPanel');
+    let matrixChosen = false;
+    matrixPanel.querySelector('summary').addEventListener('click', () => { matrixChosen = true; });
+    const fitMatrices = () => { if (!matrixChosen) matrixPanel.open = window.innerWidth > 800; };
+    fitMatrices();
+    fitCanvas();
+
+    // ===== MATRIX MATH =====
+    
+    function identity() {
+      return [
+        [1, 0, 0, 0],
+        [0, 1, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 0, 1]
+      ];
+    }
+
+    function matMul(a, b) {
+      const result = identity();
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          result[i][j] = 0;
+          for (let k = 0; k < 4; k++) {
+            result[i][j] += a[i][k] * b[k][j];
+          }
+        }
+      }
+      return result;
+    }
+
+    function transformPoint(mat, p) {
+      const x = mat[0][0] * p[0] + mat[0][1] * p[1] + mat[0][2] * p[2] + mat[0][3];
+      const y = mat[1][0] * p[0] + mat[1][1] * p[1] + mat[1][2] * p[2] + mat[1][3];
+      const z = mat[2][0] * p[0] + mat[2][1] * p[1] + mat[2][2] * p[2] + mat[2][3];
+      return [x, y, z];
+    }
+
+    function translate(x, y, z) {
+      return [
+        [1, 0, 0, x],
+        [0, 1, 0, y],
+        [0, 0, 1, z],
+        [0, 0, 0, 1]
+      ];
+    }
+
+    function rotateX(angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return [
+        [1, 0, 0, 0],
+        [0, c, -s, 0],
+        [0, s, c, 0],
+        [0, 0, 0, 1]
+      ];
+    }
+
+    function rotateY(angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return [
+        [c, 0, s, 0],
+        [0, 1, 0, 0],
+        [-s, 0, c, 0],
+        [0, 0, 0, 1]
+      ];
+    }
+
+    function rotateZ(angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return [
+        [c, -s, 0, 0],
+        [s, c, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 0, 1]
+      ];
+    }
+
+    // ===== MATRIX DISPLAY =====
+    
+    function formatNumber(n) {
+      return n.toFixed(3).padStart(7);
+    }
+    
+    function displayMatrix(mat, title, className = '') {
+      let html = `<div class="matrix-section ${className}">`;
+      html += `<div class="matrix-title">${title}</div>`;
+      html += '<div class="matrix-grid">';
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          html += `<div class="matrix-cell">${formatNumber(mat[i][j])}</div>`;
+        }
+      }
+      html += '</div></div>';
+      return html;
+    }
+
+    // ===== 3D PROJECTION =====
+    
+    let cameraAngleY = 1.52; // changed from 0.8, so the arm starts in the middle
+    let cameraAngleX = 0.3;
+    let cameraDist = small() ? 12 : 7; // changed from 12 on larger screens
+
+    function project(point) {
+      const camX = cameraDist * Math.sin(cameraAngleY) * Math.cos(cameraAngleX);
+      const camY = cameraDist * Math.sin(cameraAngleX);
+      const camZ = cameraDist * Math.cos(cameraAngleY) * Math.cos(cameraAngleX);
+      
+      const fov = 500;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      
+      const dx = point[0] - camX;
+      const dy = point[1] - camY - 2;
+      const dz = point[2] - camZ;
+      
+      const rotY = -cameraAngleY;
+      const rotX = -cameraAngleX;
+      
+      let x = dx * Math.cos(rotY) - dz * Math.sin(rotY);
+      let z = dx * Math.sin(rotY) + dz * Math.cos(rotY);
+      let y = dy * Math.cos(rotX) - z * Math.sin(rotX);
+      z = dy * Math.sin(rotX) + z * Math.cos(rotX);
+      
+      const scale = fov / (z + cameraDist);
+      return [cx + x * scale, cy - y * scale, z];
+    }
+
+    // ===== DRAWING =====
+    
+    function drawLine(p1, p2, color = '#fff', width = 2) {
+      const proj1 = project(p1);
+      const proj2 = project(p2);
+      
+      if (proj1[2] < 0 || proj2[2] < 0) return;
+      
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(proj1[0], proj1[1]);
+      ctx.lineTo(proj2[0], proj2[1]);
+      ctx.stroke();
+    }
+
+    function drawFilledBox(mat, width, height, depth, color) {
+      const hw = width / 2, hh = height / 2, hd = depth / 2;
+      const verts = [
+        [-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd],
+        [-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd]
+      ];
+      
+      const transformed = verts.map(v => transformPoint(mat, v));
+      const projected = transformed.map(v => project(v));
+      
+      // Draw faces with depth sorting
+      const faces = [
+        [0,1,2,3], [4,5,6,7], // front/back
+        [0,1,5,4], [2,3,7,6], // bottom/top
+        [0,3,7,4], [1,2,6,5]  // left/right
+      ];
+      
+      const facesWithDepth = faces.map(face => {
+        const avgZ = face.reduce((sum, i) => sum + projected[i][2], 0) / 4;
+        return { face, avgZ };
+      });
+      
+      facesWithDepth.sort((a, b) => a.avgZ - b.avgZ);
+      
+      facesWithDepth.forEach(({face}) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(projected[face[0]][0], projected[face[0]][1]);
+        for (let i = 1; i < face.length; i++) {
+          ctx.lineTo(projected[face[i]][0], projected[face[i]][1]);
+        }
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+    }
+
+    function drawFilledCylinder(mat, radius, height, color) {
+      const segments = 20;
+      const topPoints = [];
+      const bottomPoints = [];
+      
+      for (let i = 0; i <= segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        const x = radius * Math.cos(angle);
+        const z = radius * Math.sin(angle);
+        bottomPoints.push(transformPoint(mat, [x, -height/2, z]));
+        topPoints.push(transformPoint(mat, [x, height/2, z]));
+      }
+      
+      const projBottom = bottomPoints.map(p => project(p));
+      const projTop = topPoints.map(p => project(p));
+      
+      // Draw side faces
+      for (let i = 0; i < segments; i++) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(projBottom[i][0], projBottom[i][1]);
+        ctx.lineTo(projBottom[i+1][0], projBottom[i+1][1]);
+        ctx.lineTo(projTop[i+1][0], projTop[i+1][1]);
+        ctx.lineTo(projTop[i][0], projTop[i][1]);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      
+      // Draw top cap
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(projTop[0][0], projTop[0][1]);
+      for (let i = 1; i < segments; i++) {
+        ctx.lineTo(projTop[i][0], projTop[i][1]);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawGrid() {
+      const size = 20;
+      const step = 1;
+      for (let i = -size/2; i <= size/2; i += step) {
+        const alpha = i === 0 ? 0.5 : 0.2;
+        const color = `rgba(255,255,255,${alpha})`;
+        drawLine([-size/2, 0, i], [size/2, 0, i], color, 1);
+        drawLine([i, 0, -size/2], [i, 0, size/2], color, 1);
+      }
+    }
+
+    function drawAxes() {
+      drawLine([0,0,0], [3,0,0], '#f00', 3);
+      drawLine([0,0,0], [0,3,0], '#0f0', 3);
+      drawLine([0,0,0], [0,0,3], '#00f', 3);
+    }
+
+    // ===== ROBOT ARM =====
+    
+    let joints = [30, 30, 20, 0];
+    let transformMatrices = {};
+
+    function drawRobotArm() {
+      const j1 = joints[0] * Math.PI / 180;
+      const j2 = joints[1] * Math.PI / 180;
+      const j3 = joints[2] * Math.PI / 180;
+      const j4 = joints[3] * Math.PI / 180;
+      
+      const baseHeight = 0.5;
+      const seg1Length = 3;
+      const seg2Length = 2.2;
+      const seg3Length = 1.4;
+      
+      // Base
+      let transform = translate(0, baseHeight/2, 0);
+      drawFilledCylinder(transform, 0.6, baseHeight, '#4f46e5');
+      
+      // Joint 1: Base rotation
+      const t1 = translate(0, baseHeight, 0);
+      const r1y = rotateY(j1);
+      const r1z = rotateZ(j2);
+      transform = matMul(matMul(t1, r1y), r1z);
+      transformMatrices.joint1 = transform;
+      
+      // Segment 1
+      let seg1Transform = matMul(transform, translate(0, seg1Length/2, 0));
+      drawFilledBox(seg1Transform, 0.4, seg1Length, 0.4, '#f97316');
+      
+      // Joint 2: Elbow
+      transform = matMul(transform, translate(0, seg1Length, 0));
+      transform = matMul(transform, rotateZ(j3));
+      transformMatrices.joint2 = transform;
+      
+      // Segment 2
+      let seg2Transform = matMul(transform, translate(0, seg2Length/2, 0));
+      drawFilledBox(seg2Transform, 0.35, seg2Length, 0.35, '#22c55e');
+      
+      // Joint 3: Wrist
+      transform = matMul(transform, translate(0, seg2Length, 0));
+      transform = matMul(transform, rotateZ(j4));
+      transformMatrices.joint3 = transform;
+      
+      // Segment 3
+      let seg3Transform = matMul(transform, translate(0, seg3Length/2, 0));
+      drawFilledBox(seg3Transform, 0.3, seg3Length, 0.3, '#38bdf8');
+      
+      // End effector
+      transform = matMul(transform, translate(0, seg3Length, 0));
+      transformMatrices.endEffector = transform;
+      drawFilledBox(transform, 0.4, 0.4, 0.4, '#fff');
+      
+      // Update matrix display
+      updateMatrixDisplay();
+    }
+
+    function updateMatrixDisplay() {
+      let html = '';
+      html += displayMatrix(transformMatrices.joint1, 'Joint 1 Transform (Base + Shoulder)', 'joint1');
+      html += displayMatrix(transformMatrices.joint2, 'Joint 2 Transform (+ Elbow)', 'joint2');
+      html += displayMatrix(transformMatrices.joint3, 'Joint 3 Transform (+ Wrist)', 'joint3');
+      html += displayMatrix(transformMatrices.endEffector, 'End Effector Position', 'final');
+      
+      const effPos = transformPoint(transformMatrices.endEffector, [0, 0, 0]);
+      html += `<div class="matrix-section final">`;
+      html += `<div class="matrix-title">End Effector Position (x,y,z)</div>`;
+      html += `<div style="padding: 5px;">(${effPos[0].toFixed(2)}, ${effPos[1].toFixed(2)}, ${effPos[2].toFixed(2)})</div>`;
+      html += `</div>`;
+      
+      matricesDiv.innerHTML = html;
+    }
+
+    // ===== RENDERING =====
+    
+    function render() {
+      ctx.fillStyle = '#111';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      drawGrid();
+      drawAxes();
+      drawRobotArm();
+    }
+
+    // ===== CONTROLS =====
+    
+    const sliders = [
+      document.getElementById('joint1'),
+      document.getElementById('joint2'),
+      document.getElementById('joint3'),
+      document.getElementById('joint4')
+    ];
+    
+    const valueDisplays = [
+      document.getElementById('j1val'),
+      document.getElementById('j2val'),
+      document.getElementById('j3val'),
+      document.getElementById('j4val')
+    ];
+
+    sliders.forEach((slider, i) => {
+      slider.addEventListener('input', () => {
+        joints[i] = parseFloat(slider.value);
+        valueDisplays[i].textContent = slider.value;
+        render();
+      });
+    });
+
+    // changed: pointer events cover mouse, pen and touch. One finger orbits, two pinch.
+    const pointers = new Map();
+    const spread = () => { const [p, q] = [...pointers.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
+    function zoomTo(dist) { cameraDist = Math.max(5, Math.min(30, dist)); render(); }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const last = pointers.get(e.pointerId);
+      if (!last) return;
+      if (pointers.size === 1) {
+        cameraAngleY += (e.clientX - last.x) * 0.005;
+        cameraAngleX += (e.clientY - last.y) * 0.005;
+        cameraAngleX = Math.max(-Math.PI/2 + 0.1, Math.min(Math.PI/2 - 0.1, cameraAngleX));
+        last.x = e.clientX; last.y = e.clientY;
+        render();
+      } else if (pointers.size === 2) {
+        const before = spread();
+        last.x = e.clientX; last.y = e.clientY;
+        zoomTo(cameraDist * before / Math.max(1, spread()));
+      } else { last.x = e.clientX; last.y = e.clientY; }
+    });
+
+    for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, (e) => pointers.delete(e.pointerId));
+
+    // changed: inside another page, plain scrolling belongs to that page. Ctrl or Cmd + scroll
+    // zooms, and so does a trackpad pinch (browsers report it as Ctrl + scroll, in small steps).
+    canvas.addEventListener('wheel', (e) => {
+      if (embedded && !e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      zoomTo(cameraDist + e.deltaY * (e.ctrlKey && Math.abs(e.deltaY) < 50 ? 0.08 : 0.01));
+    }, { passive: false });
+
+    // added: Escape goes back in the page around the demo
+    window.addEventListener('keydown', (e) => {
+      if (embedded && e.key === 'Escape') window.parent.postMessage('demo:escape', '*');
+    });
+
+    window.addEventListener('resize', () => {
+      fitMatrices();
+      fitCanvas();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

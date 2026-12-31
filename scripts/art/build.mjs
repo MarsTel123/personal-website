@@ -22,6 +22,6 @@ for (const [name, room] of Object.entries(ROOMS)) { art[`floor-${name}`] = floor
 for (const [name, look] of Object.entries(LOOKS)) art[name] = characterSheet(look);
 for (const [name, c] of Object.entries(art)) c.save(`${out}${name}.png`);
 const images = fileURLToPath(new URL('../../public/images/', import.meta.url));
-for (const dir of ['awards', 'experience']) mkdirSync(images + dir, { recursive: true });
+for (const dir of ['awards', 'experience', 'projects']) mkdirSync(images + dir, { recursive: true });
 for (const [name, c] of Object.entries(icons())) c.save(`${images}${name}.png`);
 console.log(`Wrote ${Object.keys(art).length} images to src/assets`);
