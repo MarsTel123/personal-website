@@ -164,3 +164,26 @@ body:has(#title:not([hidden])) #touch { display: none; }
 /* upright photo beside the text */
 .picture.portrait { float: right; width: min(38%, 210px); aspect-ratio: 4 / 5; margin: 4px 0 12px 20px; border-color: var(--wood); }
 @media (max-width: 480px) { .picture.portrait { float: none; width: 160px; margin: 0 auto 16px; } }
+
+/* ---- list of options ---- */
+.option {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; width: 100%; margin: 0 0 14px; padding: 16px 20px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--ink); background: var(--paper); border: 3px solid var(--wood-dark); border-radius: 12px; box-shadow: inset 0 -4px 0 #e3c48c;
+}
+.option strong { font-size: 19px; font-weight: 800; }
+.option span { color: #7d4a34; }
+.option:hover, .option:focus { background: #ffe08a; }
+.option:focus-visible { outline: 3px solid var(--wood); }
+.heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.heading small { display: block; font-size: 15px; font-weight: 700; line-height: 1.2; color: #ffe6bd; }
+.window h1 { line-height: 1.2; }
+.back { min-height: 40px; padding: 4px 14px; cursor: pointer; font: inherit; font-weight: 800; color: var(--ink); background: var(--cream); border: 3px solid var(--wood-dark); border-radius: 10px; }
+.back:hover { background: #ffe08a; }
+@media (max-width: 480px) { .window header { padding-left: 12px; } .window .heading h1 { font-size: 20px; } .heading { gap: 10px; } }
+
+/* a picture that links somewhere, such as a paper */
+.picture.linked { aspect-ratio: auto; border-color: var(--wood); background: #fff; }
+.picture.linked a { display: block; }
+.picture.linked img { height: auto; }
+.picture.linked:hover { border-color: #ffc94f; }
+.picture.linked:focus-within { outline: 3px solid var(--wood); outline-offset: 2px; }

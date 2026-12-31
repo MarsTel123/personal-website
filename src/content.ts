@@ -6,14 +6,23 @@ export interface PageContent {
   /** Path to a picture inside /public, for example 'images/desk.png'. Empty shows an empty box; leave it out for no box. */
   image?: string;
   imageAlt?: string;
+  /** Makes the picture a link, and shows all of it without cropping. */
+  imageLink?: string;
   /** Show the picture upright beside the text instead of wide above it. */
   portrait?: boolean;
   /** Each entry is one paragraph. An empty string shows a gray placeholder line. */
   lines: string[];
   buttons: { label: string; url: string }[];
   note: string;
+  /** Shows a list of options. Each one opens its own page, with a Back button. */
+  options?: OptionPage[];
   /** Adds a message form that writes an email to this address. */
   contact?: ContactForm;
+}
+
+export interface OptionPage extends PageContent {
+  /** Small text beside the title: a company, a year and so on. */
+  subtitle: string;
 }
 
 export interface ContactForm {
@@ -65,7 +74,47 @@ export const pages: Record<string, PageContent> = {
     note: '',
   },
   house2: placeholder(houseNames.house2),
-  house3: placeholder(houseNames.house3),
+  house3: {
+    title: houseNames.house3,
+    lines: [],
+    buttons: [],
+    note: '',
+    options: [
+      {
+        title: 'Research Intern',
+        subtitle: 'Pellegrini Lab',
+        image: 'images/pellegrini-paper.png',
+        imageAlt: 'Read the paper: Comparative domain analysis of vertebrate proteomes identifies a conserved core domain signature spanning nonteleost fish, amphibians, and reptiles. Journal of Evolutionary Biology, 2026.',
+        imageLink: 'https://doi.org/10.1093/jeb/voag136',
+        lines: [
+          'As a research intern with the Pellegrini Lab, I worked on a Python-based machine learning pipeline for visualizing how species are related to one another. I used Python and NumPy to work with the data, and applied UMAP, a technique that condenses complex, high-dimensional data into a simple visual map where similar species appear close together. Over a year and a half of remote work, I strengthened my skills in scientific programming, machine learning, and data visualization, and gained experience with the research process through to a published paper.',
+        ],
+        buttons: [
+          { label: 'Research paper', url: 'https://doi.org/10.1093/jeb/voag136' },
+          { label: 'UMAP of Life', url: 'https://umap.mcdb.ucla.edu/v2/' },
+        ],
+        note: '',
+      },
+      {
+        title: 'Summer Intern',
+        subtitle: 'Rove',
+        lines: [
+          'During the summer of 2025, I interned remotely at Rove, where I developed a tool for tracking flight prices and deals. I used Python to build the algorithm that follows prices and identifies deals, and designed the user interface that presents them. Owning both sides of the tool helped me grow as a full-stack developer, building my skills in algorithm design, interface development, and connecting backend logic to a product people can use.',
+        ],
+        buttons: [],
+        note: '',
+      },
+      {
+        title: 'Chief Technology Officer',
+        subtitle: 'Markov Fellowship',
+        lines: [
+          'As Chief Technology Officer of the Markov Fellowship, I developed the frontend and backend of an AI-powered coding platform that generated more than $2,000 in revenue. I used React and TypeScript to build the platform, and developed my skills in full-stack development, building AI-powered products, and technical decision-making. Holding the role for a year and a half also taught me how to take a product from code to something people will pay for.',
+        ],
+        buttons: [],
+        note: '',
+      },
+    ],
+  },
   house4: placeholder(houseNames.house4),
   house5: {
     title: houseNames.house5,
