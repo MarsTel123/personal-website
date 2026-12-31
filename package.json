@@ -1,0 +1,20 @@
+{
+  "name": "cozy-village",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "art": "node scripts/art/build.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.2",
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

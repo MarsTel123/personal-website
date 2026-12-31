@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>Ishank Kadadi</title>
+    <meta name="description" content="Ishank Kadadi, Computer Engineering student at UC Santa Barbara" />
+  </head>
+  <body>
+    <main id="stage">
+      <div id="game"></div>
+      <div id="loading" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <p id="subtitle" hidden></p>
+      <div id="title" hidden></div>
+      <button id="minimap" type="button" aria-expanded="true" hidden></button>
+      <div id="hint" role="status" hidden></div>
+      <div id="dialogue" role="status" hidden><p></p></div>
+    </main>
+    <div id="touch" hidden>
+      <div id="dpad" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button id="a-button" type="button" aria-label="Look or use">A</button>
+    </div>
+    <div id="panel" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
