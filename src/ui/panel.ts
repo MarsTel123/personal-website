@@ -33,7 +33,7 @@ class Panel {
 
     const body = el('div', 'body');
     if (page.image !== undefined) {
-      const picture = el('div', 'picture');
+      const picture = el('div', page.portrait ? 'picture portrait' : 'picture');
       if (page.image) {
         const img = document.createElement('img');
         img.src = page.image;
@@ -55,7 +55,7 @@ class Panel {
       row.append(a);
     }
     box.append(bar, body);
-    if (!page.contact || page.buttons.length) box.append(row);
+    if (page.buttons.length || page.note) box.append(row); // finished pages without buttons need no empty row
     this.root.replaceChildren(box);
     this.root.hidden = false;
     x.focus({ preventScroll: true });

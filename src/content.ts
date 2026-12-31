@@ -6,6 +6,8 @@ export interface PageContent {
   /** Path to a picture inside /public, for example 'images/desk.png'. Empty shows an empty box; leave it out for no box. */
   image?: string;
   imageAlt?: string;
+  /** Show the picture upright beside the text instead of wide above it. */
+  portrait?: boolean;
   /** Each entry is one paragraph. An empty string shows a gray placeholder line. */
   lines: string[];
   buttons: { label: string; url: string }[];
@@ -45,13 +47,29 @@ const placeholder = (title: string): PageContent => ({
 
 /** Panels, by house id. */
 export const pages: Record<string, PageContent> = {
-  house1: placeholder(houseNames.house1),
+  house1: {
+    title: houseNames.house1,
+    image: 'images/ishank.jpg',
+    imageAlt: 'Ishank taking a mirror selfie',
+    portrait: true,
+    lines: [
+      "Hey, I'm Ishank! I'm a Computer Engineering student at UC Santa Barbara, and I love building things with robotics and AI. Most of my work is in computer vision and agentic workflows: helping machines make sense of what they see, and building AI systems that can plan and carry out multi-step tasks on their own.",
+      "I also love playing Pokémon, if you couldn't tell from this website haha (fav game is Platinum if you were wondering). I wanted visiting it to feel like playing a game, so feel free to take a walk around the village and step into any house to learn more about what I do.",
+      "When I'm not working, you can usually find me on the court playing basketball, volleyball, or badminton, or at a table playing card games with my friends and family.",
+    ],
+    buttons: [
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/ishank-kadadi-bbb23327b/' },
+      { label: 'GitHub', url: 'https://github.com/MarsTel123' },
+      { label: 'Resume', url: 'Ishank-Kadadi-Resume.pdf' }, // the file is in /public
+    ],
+    note: '',
+  },
   house2: placeholder(houseNames.house2),
   house3: placeholder(houseNames.house3),
   house4: placeholder(houseNames.house4),
   house5: {
     title: houseNames.house5,
-    lines: ['Want to get in touch? Write a message here and it will be addressed to me.'],
+    lines: ['get in touch with me :)'],
     buttons: [],
     note: '',
     contact: {

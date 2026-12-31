@@ -155,3 +155,12 @@ body:has(#title:not([hidden])) #touch { display: none; }
 .contact button:focus-visible, .contact a:focus-visible { outline-color: #b5563a; }
 .contact .status { margin: 0; color: #7d5a4a; }
 .contact .status:empty { display: none; }
+
+.button:hover { background: #8f5a38; }
+.button:focus-visible { outline-color: #b5563a; }
+.window footer { flex-shrink: 0; justify-content: center; }
+@media (max-width: 480px) { .window footer { gap: 8px; } .button { padding: 8px 12px; } }
+
+/* upright photo beside the text */
+.picture.portrait { float: right; width: min(38%, 210px); aspect-ratio: 4 / 5; margin: 4px 0 12px 20px; border-color: var(--wood); }
+@media (max-width: 480px) { .picture.portrait { float: none; width: 160px; margin: 0 auto 16px; } }
