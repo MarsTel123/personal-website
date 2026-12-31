@@ -16,6 +16,8 @@ export interface PageContent {
   note: string;
   /** Shows a list of options. Each one opens its own page, with a Back button. */
   options?: OptionPage[];
+  /** Shows a list of awards, each with its icon. */
+  awards?: Award[];
   /** Adds a message form that writes an email to this address. */
   contact?: ContactForm;
 }
@@ -23,6 +25,19 @@ export interface PageContent {
 export interface OptionPage extends PageContent {
   /** Small text beside the title: a company, a year and so on. */
   subtitle: string;
+  /** Path to a small picture inside /public, shown in the list. */
+  icon?: string;
+}
+
+export interface Award {
+  title: string;
+  organization: string;
+  date: string;
+  /** Path to a small picture inside /public. */
+  icon: string;
+  /** Optional line above the description. */
+  project?: string;
+  description: string;
 }
 
 export interface ContactForm {
@@ -83,6 +98,7 @@ export const pages: Record<string, PageContent> = {
       {
         title: 'Research Intern',
         subtitle: 'Pellegrini Lab',
+        icon: 'images/experience/pellegrini.png',
         image: 'images/pellegrini-paper.png',
         imageAlt: 'Read the paper: Comparative domain analysis of vertebrate proteomes identifies a conserved core domain signature spanning nonteleost fish, amphibians, and reptiles. Journal of Evolutionary Biology, 2026.',
         imageLink: 'https://doi.org/10.1093/jeb/voag136',
@@ -98,6 +114,9 @@ export const pages: Record<string, PageContent> = {
       {
         title: 'Summer Intern',
         subtitle: 'Rove',
+        icon: 'images/experience/rove.png',
+        image: 'images/rove.jpg',
+        imageAlt: 'Rove: Travel the World for Free',
         lines: [
           'During the summer of 2025, I interned remotely at Rove, where I developed a tool for tracking flight prices and deals. I used Python to build the algorithm that follows prices and identifies deals, and designed the user interface that presents them. Owning both sides of the tool helped me grow as a full-stack developer, building my skills in algorithm design, interface development, and connecting backend logic to a product people can use.',
         ],
@@ -107,15 +126,55 @@ export const pages: Record<string, PageContent> = {
       {
         title: 'Chief Technology Officer',
         subtitle: 'Markov Fellowship',
+        icon: 'images/experience/markov-logo.png',
+        image: 'images/markov.png',
+        imageAlt: 'Visit Markov: AI Fellowships For High Schoolers',
+        imageLink: 'https://www.markov.app/',
         lines: [
           'As Chief Technology Officer of the Markov Fellowship, I developed the frontend and backend of an AI-powered coding platform that generated more than $2,000 in revenue. I used React and TypeScript to build the platform, and developed my skills in full-stack development, building AI-powered products, and technical decision-making. Holding the role for a year and a half also taught me how to take a product from code to something people will pay for.',
         ],
-        buttons: [],
+        buttons: [{ label: 'Markov', url: 'https://www.markov.app/' }],
         note: '',
       },
     ],
   },
-  house4: placeholder(houseNames.house4),
+  house4: {
+    title: houseNames.house4,
+    lines: [],
+    buttons: [],
+    note: '',
+    awards: [
+      {
+        title: 'USACO Gold Division',
+        organization: 'USA Computing Olympiad',
+        date: 'May 2025',
+        icon: 'images/awards/usaco.png',
+        description: 'Reached the Gold division of the USA Computing Olympiad, a competitive programming contest focused on algorithms and problem-solving.',
+      },
+      {
+        title: 'International Logic Olympiad, 2nd Place',
+        organization: 'Stanford University',
+        date: 'July 2024',
+        icon: 'images/awards/logic.png',
+        description: 'Placed second in the International Logic Olympiad, a competition in logic and reasoning. It was also a lot of fun.',
+      },
+      {
+        title: 'USA Biology Olympiad Semifinalist',
+        organization: 'Center for Excellence in Education',
+        date: 'February 2024',
+        icon: 'images/awards/biology.png',
+        description: 'Advanced to the semifinal round of the USA Biology Olympiad by scoring in the top 5% on the national Open Exam.',
+      },
+      {
+        title: 'Conrad Innovator',
+        organization: 'Conrad Challenge',
+        date: 'May 2024',
+        icon: 'images/awards/conrad.png',
+        project: 'Project: EchoLens: AI-powered assistive glasses',
+        description: 'Named a Conrad Innovator in the Conrad Challenge, a global STEM innovation and entrepreneurship competition, for excelling in its Innovation Stage.',
+      },
+    ],
+  },
   house5: {
     title: houseNames.house5,
     lines: ['get in touch with me :)'],

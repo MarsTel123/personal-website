@@ -1,9 +1,10 @@
-// Regenerates every image in src/assets. Run with: npm run art
+// Regenerates every image in src/assets and the icons in public/images. Run with: npm run art
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { characterSheet, LOOKS, shadow } from './characters.mjs';
 import { cottage, cottageShadow, ROOFS } from './cottage.mjs';
 import { ambient } from './ambient.mjs';
+import { icons } from './icons.mjs';
 import { font } from './font.mjs';
 import { ROOMS, cobble, floor, grass, path, tallGrass, wall, water } from './ground.mjs';
 import { tree, treeShadow } from './nature.mjs';
@@ -20,4 +21,7 @@ for (const [name, roof] of Object.entries(ROOFS)) art[`cottage-${name}`] = cotta
 for (const [name, room] of Object.entries(ROOMS)) { art[`floor-${name}`] = floor(room); art[`wall-${name}`] = wall(room); }
 for (const [name, look] of Object.entries(LOOKS)) art[name] = characterSheet(look);
 for (const [name, c] of Object.entries(art)) c.save(`${out}${name}.png`);
+const images = fileURLToPath(new URL('../../public/images/', import.meta.url));
+for (const dir of ['awards', 'experience']) mkdirSync(images + dir, { recursive: true });
+for (const [name, c] of Object.entries(icons())) c.save(`${images}${name}.png`);
 console.log(`Wrote ${Object.keys(art).length} images to src/assets`);

@@ -167,11 +167,13 @@ body:has(#title:not([hidden])) #touch { display: none; }
 
 /* ---- list of options ---- */
 .option {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; width: 100%; margin: 0 0 14px; padding: 16px 20px; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 18px; width: 100%; margin: 0 0 14px; padding: 12px 18px 16px; cursor: pointer; text-align: left;
   font: inherit; color: var(--ink); background: var(--paper); border: 3px solid var(--wood-dark); border-radius: 12px; box-shadow: inset 0 -4px 0 #e3c48c;
 }
 .option strong { font-size: 19px; font-weight: 800; }
-.option span { color: #7d4a34; }
+.option-text > * { display: block; }
+.option-text span { color: #7d4a34; }
+.icon { flex: none; width: 75px; height: 78px; image-rendering: pixelated; }
 .option:hover, .option:focus { background: #ffe08a; }
 .option:focus-visible { outline: 3px solid var(--wood); }
 .heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -187,3 +189,16 @@ body:has(#title:not([hidden])) #touch { display: none; }
 .picture.linked img { height: auto; }
 .picture.linked:hover { border-color: #ffc94f; }
 .picture.linked:focus-within { outline: 3px solid var(--wood); outline-offset: 2px; }
+
+/* ---- awards ---- */
+.award { display: flex; gap: 18px; align-items: flex-start; margin: 0 0 10px; padding: 9px 18px; background: var(--paper); border: 3px solid var(--wood-dark); border-radius: 12px; }
+.award:last-child { margin-bottom: 0; }
+.award h2 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25; }
+.award p { margin: 2px 0 0; line-height: 1.35; }
+.award .award-by { font-size: 15px; font-weight: 700; color: #7d4a34; }
+.award .award-project { font-weight: 800; }
+@media (max-width: 480px) { .award, .option { gap: 12px; padding: 12px; } .icon { width: 50px; height: 52px; } }
+
+/* a real logo in a list, instead of pixel art: smooth, on a white tile */
+.icon[src$='-logo.png'] { box-sizing: border-box; height: 75px; padding: 5px; object-fit: contain; image-rendering: auto; background: #fff; border: 3px solid var(--wood-dark); border-radius: 12px; }
+@media (max-width: 480px) { .icon[src$='-logo.png'] { height: 50px; padding: 3px; } }

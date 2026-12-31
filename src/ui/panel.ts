@@ -18,6 +18,15 @@ const link = (url: string) => {
   return a;
 };
 
+/** A small pixel picture. It has no alt text because the title beside it says the same. */
+const icon = (src: string) => {
+  const img = document.createElement('img');
+  img.className = 'icon';
+  img.src = src;
+  img.alt = '';
+  return img;
+};
+
 /** The one web page window. Everything in it comes from content.ts. */
 class Panel {
   private root = document.getElementById('panel')!;
@@ -96,10 +105,22 @@ class Panel {
     body.append(...page.lines.map((t) => el('p', t ? '' : 'blank', t)));
     page.options?.forEach((o, i) => {
       const b = el('button', 'option') as HTMLButtonElement;
-      b.append(el('strong', '', o.title), el('span', '', o.subtitle));
+      const text = el('span', 'option-text');
+      text.append(el('strong', '', o.title), el('span', '', o.subtitle));
+      if (o.icon) b.append(icon(o.icon));
+      b.append(text);
       b.onclick = () => this.showOption(page, i);
       body.append(b);
     });
+    for (const a of page.awards ?? []) {
+      const card = el('article', 'award');
+      const text = el('div');
+      text.append(el('h2', '', a.title), el('p', 'award-by', `${a.organization} · ${a.date}`));
+      if (a.project) text.append(el('p', 'award-project', a.project));
+      text.append(el('p', '', a.description));
+      card.append(icon(a.icon), text);
+      body.append(card);
+    }
     if (page.contact) body.append(contactForm(page.contact));
     if (page.note) body.append(el('p', 'note', page.note));
 
