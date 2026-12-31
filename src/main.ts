@@ -20,7 +20,8 @@ const game = new Phaser.Game({
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE },
   audio: { noAudio: true },
-  input: { keyboard: false },
+  // the page handles all input; Phaser's touch handling would cancel taps on the picture
+  input: { keyboard: false, mouse: false, touch: false },
   // last resort: a picture that still can't load is invisible, never a black square
   images: { missing: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' },
   scene: [Boot, Title, World],

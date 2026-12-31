@@ -244,3 +244,6 @@ button.button { border: 0; font-family: inherit; font-weight: inherit; line-heig
 .window h1 a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .window h1 a:hover { color: #ffe08a; }
 .window footer { align-items: center; }
+
+/* the whole start screen can be tapped */
+body:has(#title:not([hidden])) #stage { cursor: pointer; -webkit-tap-highlight-color: transparent; }

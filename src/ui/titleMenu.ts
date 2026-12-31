@@ -19,8 +19,9 @@ class TitleMenu {
 
   constructor() {
     window.addEventListener('keydown', (e) => this.key(e));
-    // the whole screen is the start button, not only the game picture
-    window.addEventListener('click', () => { if (this.view === 'press') this.menu(); });
+    // The whole screen is the start button. Listen on #stage, not window: iPhones
+    // don't report taps on plain text or pictures to the window.
+    document.getElementById('stage')!.addEventListener('click', () => { if (this.view === 'press') this.menu(); });
   }
 
   show(start: () => void) {

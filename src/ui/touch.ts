@@ -52,5 +52,7 @@ export function setUpTouch() {
     e.preventDefault(); // keep focus where it is
     if (!input.panelOpen) input.onInteract();
   });
+  // or the same tap would also press whatever just opened under the finger
+  a.addEventListener('touchend', (e) => e.preventDefault());
   root.addEventListener('contextmenu', (e) => e.preventDefault()); // long presses are for walking
 }
